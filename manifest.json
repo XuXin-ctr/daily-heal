@@ -1,0 +1,18 @@
+{
+    "name": "每日治愈 · 语录",
+    "short_name": "每日治愈",
+    "description": "每天一条治愈语录，温暖你的每一天",
+    "start_url": ".",
+    "display": "standalone",
+    "background_color": "#f8f0e3",
+    "theme_color": "#f8f0e3",
+    "orientation": "portrait",
+    "icons": [
+        {
+            "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='100' fill='%23f8f0e3'/><text x='256' y='320' font-size='260' text-anchor='middle'>☀️</text></svg>",
+            "sizes": "512x512",
+            "type": "image/svg+xml",
+            "purpose": "any maskable"
+        }
+    ]
+}

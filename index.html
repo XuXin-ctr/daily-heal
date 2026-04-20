@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>每日治愈 · 语录</title>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#f8f0e3">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="每日治愈">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="manifest" href="manifest.json">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        :root {
+            --bg-primary: #f8f0e3;
+            --bg-card: #ffffff;
+            --text-primary: #4a3728;
+            --text-secondary: #8b7355;
+            --text-light: #b8a08a;
+            --accent: #e8a87c;
+            --accent-light: #f4c9a8;
+            --accent-dark: #d4845a;
+            --shadow: rgba(74, 55, 40, 0.08);
+            --shadow-lg: rgba(74, 55, 40, 0.12);
+            --radius: 20px;
+            --radius-sm: 12px;
+        }
+
+        body {
+            font-family: 'Noto Serif SC', -apple-system, BlinkMacSystemFont, serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            padding-bottom: 80px;
+        }
+
+        .bg-decor { position: fixed; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+        .bg-decor::before { content: ''; position: absolute; top: -100px; right: -80px; width: 300px; height: 300px; background: radial-gradient(circle, rgba(232,168,124,0.15) 0%, transparent 70%); border-radius: 50%; }
+        .bg-decor::after { content: ''; position: absolute; bottom: 100px; left: -60px; width: 250px; height: 250px; background: radial-gradient(circle, rgba(244,201,168,0.12) 0%, transparent 70%); border-radius: 50%; }
+
+        /* Header */
+        .header {
+            position: sticky; top: 0; z-index: 100;
+            background: rgba(248, 240, 227, 0.92);
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            padding: 12px 16px;
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid rgba(232,168,124,0.15);
+        }
+        .header-left { display: flex; align-items: center; gap: 10px; }
+        .header-title { font-size: 18px; font-weight: 600; letter-spacing: 2px; }
+        .header-title span { color: var(--accent); }
+
+        /* Weather badge */
+        .weather-badge {
+            display: flex; align-items: center; gap: 6px;
+            background: rgba(232,168,124,0.1); border-radius: 20px;
+            padding: 5px 12px 5px 8px; font-size: 12px; color: var(--text-secondary);
+            white-space: nowrap; cursor: pointer; transition: background 0.3s;
+        }
+        .weather-badge:active { background: rgba(232,168,124,0.2); }
+        .weather-icon { font-size: 16px; }
+        .weather-temp { font-weight: 600; color: var(--accent-dark); font-size: 13px; }
+        .weather-desc { max-width: 60px; overflow: hidden; text-overflow: ellipsis; }
+
+        .header-actions { display: flex; gap: 8px; align-items: center; }
+        .header-btn {
+            width: 36px; height: 36px; border: none;
+            background: rgba(232,168,124,0.12); border-radius: 50%;
+            color: var(--accent-dark); font-size: 16px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; transition: all 0.3s;
+        }
+        .header-btn:active { transform: scale(0.92); background: rgba(232,168,124,0.25); }
+
+        /* Date display */
+        .date-bar { text-align: center; padding: 16px 20px 8px; z-index: 1; position: relative; }
+        .date-main { font-size: 14px; color: var(--text-secondary); letter-spacing: 4px; }
+        .date-sub { font-size: 12px; color: var(--text-light); margin-top: 4px; }
+
+        /* Card swiper */
+        .card-swiper { position: relative; z-index: 1; padding: 16px 20px; overflow: hidden; }
+        .card-track {
+            display: flex; transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94); will-change: transform;
+        }
+        .card-track.dragging { transition: none; }
+        .quote-card {
+            min-width: calc(100vw - 40px); background: var(--bg-card);
+            border-radius: var(--radius); box-shadow: 0 4px 24px var(--shadow), 0 1px 3px var(--shadow);
+            overflow: hidden; position: relative;
+        }
+        .card-illustration { width: 100%; height: 200px; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+        .illustration-scene { width: 100%; height: 100%; position: relative; }
+
+        /* CSS Art scenes - same as before */
+        .scene-sunset .sky { position: absolute; width: 100%; height: 100%; background: linear-gradient(180deg, #ffecd2 0%, #fcb69f 50%, #ff9a9e 100%); }
+        .scene-sunset .sun { position: absolute; width: 60px; height: 60px; background: radial-gradient(circle, #fff5e0 30%, #fcb69f 70%, transparent 71%); border-radius: 50%; top: 30px; right: 40px; box-shadow: 0 0 40px rgba(252,182,159,0.6), 0 0 80px rgba(252,182,159,0.3); }
+        .scene-sunset .hill { position: absolute; bottom: 0; left: -10%; width: 120%; height: 80px; background: #7a9e7e; border-radius: 50% 50% 0 0; }
+        .scene-sunset .hill-back { position: absolute; bottom: 10px; left: 10%; width: 100%; height: 60px; background: #8fb993; border-radius: 50% 50% 0 0; }
+        .scene-sunset .tree { position: absolute; bottom: 50px; left: 50%; width: 8px; height: 40px; background: #5a7d5e; }
+        .scene-sunset .tree::before { content: ''; position: absolute; bottom: 25px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 18px solid transparent; border-right: 18px solid transparent; border-bottom: 35px solid #5a7d5e; }
+        .scene-sunset .tree::after { content: ''; position: absolute; bottom: 38px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 14px solid transparent; border-right: 14px solid transparent; border-bottom: 30px solid #6b9e70; }
+        .scene-sunset .cloud { position: absolute; background: rgba(255,255,255,0.6); border-radius: 50px; }
+        .scene-sunset .cloud-1 { width: 60px; height: 20px; top: 20px; left: 20px; animation: float 6s ease-in-out infinite; }
+        .scene-sunset .cloud-2 { width: 45px; height: 15px; top: 45px; left: 70px; animation: float 8s ease-in-out infinite 1s; }
+
+        .scene-stars .sky { position: absolute; width: 100%; height: 100%; background: linear-gradient(180deg, #1a1a3e 0%, #2d3561 50%, #3d5a80 100%); }
+        .scene-stars .star { position: absolute; background: #fff; border-radius: 50%; animation: twinkle 2s ease-in-out infinite; }
+        .scene-stars .moon { position: absolute; width: 45px; height: 45px; background: #fffde0; border-radius: 50%; top: 25px; right: 35px; box-shadow: 0 0 30px rgba(255,253,224,0.4), 0 0 60px rgba(255,253,224,0.2); }
+        .scene-stars .mountain { position: absolute; bottom: 0; width: 100%; height: 70px; background: #1a2744; clip-path: polygon(0 100%, 15% 30%, 30% 60%, 50% 20%, 70% 50%, 85% 25%, 100% 100%); }
+        .scene-stars .person { position: absolute; bottom: 45px; left: 45%; }
+        .scene-stars .person-body { width: 12px; height: 24px; background: #2d3561; border-radius: 6px 6px 0 0; margin: 0 auto; }
+        .scene-stars .person-head { width: 10px; height: 10px; background: #2d3561; border-radius: 50%; margin: 0 auto 2px; }
+
+        .scene-rain .sky { position: absolute; width: 100%; height: 100%; background: linear-gradient(180deg, #c9d6df 0%, #b8c6d0 100%); }
+        .scene-rain .ground { position: absolute; bottom: 0; width: 100%; height: 40px; background: linear-gradient(180deg, #8fa8b7, #7a95a5); }
+        .scene-rain .umbrella { position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%); }
+        .scene-rain .umbrella-top { width: 70px; height: 35px; background: #e8a87c; border-radius: 35px 35px 0 0; position: relative; }
+        .scene-rain .umbrella-top::after { content: ''; position: absolute; bottom: -5px; left: 50%; transform: translateX(-50%); width: 3px; height: 25px; background: #d4845a; }
+        .scene-rain .drop { position: absolute; width: 2px; background: linear-gradient(180deg, transparent, rgba(150,180,200,0.6)); animation: rain-fall 1s linear infinite; }
+
+        .scene-flower .sky { position: absolute; width: 100%; height: 100%; background: linear-gradient(180deg, #ffecd2 0%, #f8e8d4 100%); }
+        .scene-flower .ground { position: absolute; bottom: 0; width: 100%; height: 60px; background: linear-gradient(180deg, #8fb993, #7a9e7e); border-radius: 50% 50% 0 0 / 30px 30px 0 0; }
+        .scene-flower .stem { position: absolute; bottom: 50px; width: 3px; background: #5a8d5e; }
+        .scene-flower .stem-1 { height: 70px; left: 35%; }
+        .scene-flower .stem-2 { height: 55px; left: 50%; }
+        .scene-flower .stem-3 { height: 65px; left: 65%; }
+        .scene-flower .bloom { position: absolute; width: 24px; height: 24px; border-radius: 50%; }
+        .scene-flower .bloom-1 { background: #f4a7b9; top: -12px; left: -11px; box-shadow: 0 0 8px rgba(244,167,185,0.4); }
+        .scene-flower .bloom-2 { background: #f7c59f; top: -10px; left: -10px; box-shadow: 0 0 8px rgba(247,197,159,0.4); }
+        .scene-flower .bloom-3 { background: #e8a0bf; top: -11px; left: -10px; box-shadow: 0 0 8px rgba(232,160,191,0.4); }
+        .scene-flower .leaf { position: absolute; width: 12px; height: 6px; background: #6bae70; border-radius: 0 50% 50% 0; top: 50%; left: 3px; }
+        .scene-flower .butterfly { position: absolute; top: 40px; right: 50px; animation: flutter 3s ease-in-out infinite; }
+        .scene-flower .wing { width: 10px; height: 14px; background: rgba(244,167,185,0.7); border-radius: 50% 50% 50% 0; position: absolute; }
+        .scene-flower .wing-r { transform: scaleX(-1); left: 10px; }
+        .scene-flower .wing-body { width: 2px; height: 12px; background: #8b6b5e; position: absolute; left: 9px; top: 2px; border-radius: 1px; }
+
+        .scene-sea .sky { position: absolute; width: 100%; height: 55%; background: linear-gradient(180deg, #87CEEB 0%, #b0d4e8 100%); }
+        .scene-sea .water { position: absolute; bottom: 0; width: 100%; height: 50%; background: linear-gradient(180deg, #5b9bd5 0%, #3a7bbd 100%); }
+        .scene-sea .wave { position: absolute; width: 120%; height: 20px; top: -8px; left: -10%; background: rgba(91,155,213,0.5); border-radius: 50%; animation: wave 3s ease-in-out infinite; }
+        .scene-sea .wave-2 { top: -3px; animation-delay: 0.5s; opacity: 0.6; }
+        .scene-sea .boat { position: absolute; top: 42%; left: 55%; animation: boat-rock 4s ease-in-out infinite; }
+        .scene-sea .boat-body { width: 40px; height: 15px; background: #d4845a; border-radius: 0 0 50% 50% / 0 0 100% 100%; clip-path: polygon(0 40%, 15% 100%, 85% 100%, 100% 40%); }
+        .scene-sea .boat-sail { position: absolute; bottom: 12px; left: 8px; width: 0; height: 0; border-left: 0; border-right: 15px solid rgba(255,255,255,0.8); border-top: 0; border-bottom: 22px solid transparent; }
+        .scene-sea .seagull { position: absolute; top: 30px; animation: fly 5s linear infinite; }
+        .scene-sea .gull-wing { font-size: 14px; color: #555; }
+
+        /* Card content */
+        .card-content { padding: 24px 24px 28px; text-align: center; }
+        .quote-text { font-size: 18px; line-height: 1.9; font-weight: 400; color: var(--text-primary); margin-bottom: 16px; letter-spacing: 0.5px; position: relative; }
+        .quote-text::before { content: '\201C'; position: absolute; top: -10px; left: -5px; font-size: 40px; color: var(--accent-light); font-family: Georgia, serif; line-height: 1; }
+        .quote-author { font-size: 13px; color: var(--text-light); margin-bottom: 20px; font-style: italic; }
+
+        .card-actions { display: flex; justify-content: center; gap: 16px; }
+        .action-btn {
+            display: flex; flex-direction: column; align-items: center; gap: 4px;
+            background: none; border: none; cursor: pointer; color: var(--text-secondary);
+            padding: 8px 16px; border-radius: var(--radius-sm); transition: all 0.3s;
+        }
+        .action-btn:active { background: rgba(232,168,124,0.1); transform: scale(0.95); }
+        .action-btn .icon {
+            width: 42px; height: 42px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; font-size: 18px; transition: all 0.3s;
+        }
+        .action-btn .icon-play { background: linear-gradient(135deg, var(--accent), var(--accent-dark)); color: white; }
+        .action-btn .icon-play.playing { background: linear-gradient(135deg, #7a9e7e, #5a8d5e); animation: pulse 1.5s infinite; }
+        .action-btn .icon-fav { background: rgba(232,168,124,0.12); }
+        .action-btn .icon-fav.faved { background: rgba(244,167,185,0.2); color: #e87b8a; }
+        .action-btn .icon-share { background: rgba(232,168,124,0.12); }
+        .action-btn .label { font-size: 11px; color: var(--text-light); }
+
+        .swipe-indicator { display: flex; justify-content: center; gap: 6px; padding: 12px 0 4px; }
+        .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--text-light); opacity: 0.3; transition: all 0.3s; }
+        .dot.active { opacity: 1; background: var(--accent); width: 18px; border-radius: 3px; }
+
+        .nav-arrows { display: flex; justify-content: space-between; align-items: center; padding: 0 10px; margin-top: 8px; }
+        .nav-btn {
+            width: 36px; height: 36px; border: none;
+            background: rgba(232,168,124,0.12); border-radius: 50%;
+            color: var(--accent-dark); font-size: 16px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; transition: all 0.3s;
+        }
+        .nav-btn:active { transform: scale(0.9); background: rgba(232,168,124,0.25); }
+        .nav-counter { font-size: 13px; color: var(--text-light); }
+
+        /* Voice selector panel */
+        .voice-panel {
+            position: fixed; bottom: 80px; left: 10px; right: 10px; z-index: 150;
+            background: var(--bg-card); border-radius: var(--radius);
+            box-shadow: 0 -4px 24px var(--shadow-lg);
+            max-height: 60vh; overflow-y: auto;
+            transform: translateY(110%); transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            padding: 20px;
+        }
+        .voice-panel.open { transform: translateY(0); }
+        .voice-panel-title { font-size: 16px; font-weight: 600; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
+        .voice-panel-close { width: 28px; height: 28px; border: none; background: rgba(232,168,124,0.12); border-radius: 50%; color: var(--accent-dark); cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center; }
+        .voice-section-title { font-size: 13px; color: var(--accent-dark); font-weight: 600; margin: 12px 0 8px; padding-left: 4px; }
+        .voice-option {
+            display: flex; align-items: center; gap: 10px;
+            padding: 10px 12px; border-radius: var(--radius-sm);
+            cursor: pointer; transition: background 0.2s; margin-bottom: 2px;
+        }
+        .voice-option:active, .voice-option.selected { background: rgba(232,168,124,0.12); }
+        .voice-option.selected .voice-check { opacity: 1; }
+        .voice-avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+        .voice-avatar.female { background: rgba(244,167,185,0.2); }
+        .voice-avatar.male { background: rgba(100,160,200,0.2); }
+        .voice-info { flex: 1; }
+        .voice-name { font-size: 14px; font-weight: 500; }
+        .voice-style { font-size: 11px; color: var(--text-light); }
+        .voice-check { font-size: 14px; opacity: 0; color: var(--accent-dark); transition: opacity 0.2s; }
+
+        /* Pages */
+        .page { display: none; }
+        .page.active { display: block; }
+
+        .history-header { padding: 20px; display: flex; align-items: center; gap: 12px; }
+        .back-btn { width: 36px; height: 36px; border: none; background: rgba(232,168,124,0.12); border-radius: 50%; color: var(--accent-dark); font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .history-title { font-size: 18px; font-weight: 600; }
+
+        .history-list { padding: 0 20px; }
+        .history-item { background: var(--bg-card); border-radius: var(--radius-sm); padding: 16px 18px; margin-bottom: 10px; box-shadow: 0 2px 8px var(--shadow); }
+        .history-date { font-size: 12px; color: var(--text-light); margin-bottom: 8px; }
+        .history-quote { font-size: 15px; line-height: 1.7; color: var(--text-primary); }
+        .history-author { font-size: 12px; color: var(--text-light); margin-top: 6px; font-style: italic; }
+        .history-empty, .fav-empty { text-align: center; padding: 60px 20px; color: var(--text-light); font-size: 14px; }
+
+        .fav-list { padding: 0 20px; }
+
+        /* Settings */
+        .settings-group { margin: 16px 20px; background: var(--bg-card); border-radius: var(--radius-sm); box-shadow: 0 2px 8px var(--shadow); overflow: hidden; }
+        .settings-item { padding: 16px 18px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(232,168,124,0.08); cursor: pointer; }
+        .settings-item:last-child { border-bottom: none; }
+        .settings-label { font-size: 15px; color: var(--text-primary); }
+        .settings-desc { font-size: 12px; color: var(--text-light); margin-top: 2px; }
+        .toggle { width: 48px; height: 28px; background: #ddd; border-radius: 14px; position: relative; cursor: pointer; transition: background 0.3s; flex-shrink: 0; }
+        .toggle.on { background: var(--accent); }
+        .toggle::after { content: ''; position: absolute; width: 22px; height: 22px; background: white; border-radius: 50%; top: 3px; left: 3px; transition: transform 0.3s; box-shadow: 0 1px 3px rgba(0,0,0,0.15); }
+        .toggle.on::after { transform: translateX(20px); }
+
+        /* PWA install banner */
+        .install-banner {
+            position: fixed; bottom: 80px; left: 16px; right: 16px; z-index: 160;
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            border-radius: var(--radius); padding: 20px; color: white;
+            display: none; box-shadow: 0 4px 20px rgba(212,132,90,0.4);
+            animation: slideUp 0.5s ease;
+        }
+        .install-banner.show { display: block; }
+        .install-banner h3 { font-size: 16px; margin-bottom: 4px; }
+        .install-banner p { font-size: 13px; opacity: 0.9; margin-bottom: 14px; line-height: 1.5; }
+        .install-banner-btns { display: flex; gap: 10px; }
+        .install-btn-primary { flex: 1; padding: 10px; border: none; border-radius: var(--radius-sm); background: white; color: var(--accent-dark); font-size: 14px; font-weight: 600; cursor: pointer; }
+        .install-btn-close { padding: 10px 16px; border: 1px solid rgba(255,255,255,0.5); border-radius: var(--radius-sm); background: none; color: white; font-size: 14px; cursor: pointer; }
+
+        /* Modal */
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.4); z-index: 200; display: none; align-items: center; justify-content: center; padding: 20px; }
+        .modal-overlay.show { display: flex; }
+        .modal { background: var(--bg-card); border-radius: var(--radius); padding: 28px 24px; max-width: 320px; width: 100%; text-align: center; }
+        .modal-icon { font-size: 48px; margin-bottom: 12px; }
+        .modal h3 { font-size: 17px; margin-bottom: 8px; }
+        .modal p { font-size: 14px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 20px; }
+        .modal-btn { width: 100%; padding: 12px; border: none; border-radius: var(--radius-sm); background: linear-gradient(135deg, var(--accent), var(--accent-dark)); color: white; font-size: 15px; font-weight: 500; cursor: pointer; }
+        .modal-btn-cancel { background: none; color: var(--text-light); margin-top: 8px; font-size: 14px; border: none; cursor: pointer; width: 100%; padding: 8px; }
+
+        .toast { position: fixed; top: 80px; left: 50%; transform: translateX(-50%) translateY(-20px); background: var(--text-primary); color: white; padding: 10px 20px; border-radius: 20px; font-size: 14px; z-index: 300; opacity: 0; transition: all 0.3s; pointer-events: none; }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        /* Loading state */
+        .voice-loading { display: inline-flex; align-items: center; gap: 4px; }
+        .voice-loading .dot-anim { width: 4px; height: 4px; background: var(--accent); border-radius: 50%; animation: dotBounce 1.4s infinite ease-in-out both; }
+        .voice-loading .dot-anim:nth-child(1) { animation-delay: -0.32s; }
+        .voice-loading .dot-anim:nth-child(2) { animation-delay: -0.16s; }
+
+        /* Bottom nav */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+            background: rgba(248, 240, 227, 0.95);
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(232,168,124,0.15);
+            display: flex; padding: 8px 0;
+            padding-bottom: max(8px, env(safe-area-inset-bottom));
+        }
+        .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; background: none; border: none; cursor: pointer; color: var(--text-light); font-size: 11px; padding: 6px 0; transition: color 0.3s; }
+        .nav-item.active { color: var(--accent-dark); }
+        .nav-icon { font-size: 22px; }
+
+        /* Animations */
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+        @keyframes twinkle { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+        @keyframes rain-fall { 0% { transform: translateY(-20px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(200px); opacity: 0; } }
+        @keyframes flutter { 0%, 100% { transform: translate(0, 0) rotate(0deg); } 25% { transform: translate(5px, -8px) rotate(5deg); } 50% { transform: translate(-3px, -4px) rotate(-3deg); } 75% { transform: translate(4px, -10px) rotate(3deg); } }
+        @keyframes wave { 0%, 100% { transform: translateX(0) translateY(0); } 50% { transform: translateX(-10px) translateY(2px); } }
+        @keyframes boat-rock { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+        @keyframes fly { 0% { left: -20px; } 100% { left: calc(100% + 20px); } }
+        @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(122,158,126,0.4); } 50% { box-shadow: 0 0 0 8px rgba(122,158,126,0); } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes dotBounce { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1); } }
+        .fade-in { animation: fadeIn 0.5s ease; }
+        ::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body>
+    <div class="bg-decor"></div>
+    <div id="toast" class="toast"></div>
+
+    <!-- Install banner -->
+    <div class="install-banner" id="install-banner">
+        <h3>📱 添加到主屏幕</h3>
+        <p>像真正的App一样使用「每日治愈」，无需打开浏览器</p>
+        <div class="install-banner-btns">
+            <button class="install-btn-primary" onclick="installApp()">立即添加</button>
+            <button class="install-btn-close" onclick="dismissInstall()">以后再说</button>
+        </div>
+    </div>
+
+    <!-- Main Page -->
+    <div id="page-main" class="page active">
+        <header class="header">
+            <div class="header-left">
+                <div class="header-title">每日<span>治愈</span></div>
+            </div>
+            <div class="header-actions">
+                <div class="weather-badge" id="weather-badge" onclick="refreshWeather()">
+                    <span class="weather-icon" id="weather-icon">🌡️</span>
+                    <span class="weather-temp" id="weather-temp">--°</span>
+                    <span class="weather-desc" id="weather-desc">加载中</span>
+                </div>
+                <button class="header-btn" onclick="showNotifyModal()" title="推送设置">🔔</button>
+            </div>
+        </header>
+
+        <div class="date-bar">
+            <div class="date-main" id="date-main"></div>
+            <div class="date-sub" id="date-sub"></div>
+        </div>
+
+        <div class="card-swiper" id="swiper">
+            <div class="card-track" id="card-track"></div>
+        </div>
+        <div class="swipe-indicator" id="dots"></div>
+        <div class="nav-arrows">
+            <button class="nav-btn" onclick="prevQuote()">◀</button>
+            <span class="nav-counter" id="counter"></span>
+            <button class="nav-btn" onclick="nextQuote()">▶</button>
+        </div>
+    </div>
+
+    <!-- History Page -->
+    <div id="page-history" class="page">
+        <div class="history-header">
+            <button class="back-btn" onclick="showPage('main')">◀</button>
+            <div class="history-title">📜 历史语录</div>
+        </div>
+        <div class="history-list" id="history-list"></div>
+    </div>
+
+    <!-- Favorites Page -->
+    <div id="page-fav" class="page">
+        <div class="history-header">
+            <button class="back-btn" onclick="showPage('main')">◀</button>
+            <div class="history-title">💖 收藏语录</div>
+        </div>
+        <div class="fav-list" id="fav-list"></div>
+    </div>
+
+    <!-- Settings Page -->
+    <div id="page-settings" class="page">
+        <div class="history-header">
+            <button class="back-btn" onclick="showPage('main')">◀</button>
+            <div class="history-title">⚙️ 设置</div>
+        </div>
+        <div class="settings-group">
+            <div class="settings-item" onclick="openVoicePanel()">
+                <div>
+                    <div class="settings-label">🗣️ 语音朗读</div>
+                    <div class="settings-desc" id="current-voice-desc">当前：晓晓（温柔女声）</div>
+                </div>
+                <span style="color:var(--text-light)">▶</span>
+            </div>
+            <div class="settings-item">
+                <div>
+                    <div class="settings-label">🔔 每日推送提醒</div>
+                    <div class="settings-desc">每天早上 8:00 推送治愈语录</div>
+                </div>
+                <div class="toggle" id="toggle-notify" onclick="toggleNotify()"></div>
+            </div>
+            <div class="settings-item">
+                <div>
+                    <div class="settings-label">🔊 自动语音播报</div>
+                    <div class="settings-desc">打开页面时自动朗读语录</div>
+                </div>
+                <div class="toggle" id="toggle-auto-voice" onclick="toggleAutoVoice()"></div>
+            </div>
+            <div class="settings-item" onclick="clearHistory()">
+                <div>
+                    <div class="settings-label">🗑️ 清除历史记录</div>
+                    <div class="settings-desc">清除所有已浏览语录记录</div>
+                </div>
+            </div>
+            <div class="settings-item" onclick="clearFavorites()">
+                <div>
+                    <div class="settings-label">💔 清除收藏</div>
+                    <div class="settings-desc">清除所有收藏的语录</div>
+                </div>
+            </div>
+        </div>
+        <div style="text-align:center; padding: 30px 20px; color: var(--text-light); font-size: 12px;">
+            每日治愈 v2.0<br>微软 Edge TTS 语音 · 治愈你的每一天 ☀️
+        </div>
+    </div>
+
+    <!-- Voice panel -->
+    <div class="voice-panel" id="voice-panel">
+        <div class="voice-panel-title">
+            <span>🗣️ 选择朗读声音</span>
+            <button class="voice-panel-close" onclick="closeVoicePanel()">✕</button>
+        </div>
+        <div id="voice-list"></div>
+    </div>
+
+    <!-- Notification Modal -->
+    <div class="modal-overlay" id="notify-modal">
+        <div class="modal">
+            <div class="modal-icon">☀️</div>
+            <h3>开启每日推送</h3>
+            <p>每天早上 8:00，一条治愈语录准时送达，开启温暖的一天</p>
+            <button class="modal-btn" onclick="requestNotify()">开启推送</button>
+            <button class="modal-btn-cancel" onclick="closeNotifyModal()">以后再说</button>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <button class="nav-item active" onclick="showPage('main')" id="nav-main"><span class="nav-icon">🏠</span><span>今日</span></button>
+        <button class="nav-item" onclick="showPage('history')" id="nav-history"><span class="nav-icon">📜</span><span>历史</span></button>
+        <button class="nav-item" onclick="showPage('fav')" id="nav-fav"><span class="nav-icon">💖</span><span>收藏</span></button>
+        <button class="nav-item" onclick="showPage('settings')" id="nav-settings"><span class="nav-icon">⚙️</span><span>设置</span></button>
+    </nav>
+
+    <script>
+    // ========== Voice Config (Edge TTS voices) ==========
+    const VOICES = [
+        // Female voices
+        { id: 'zh-CN-XiaoxiaoNeural', name: '晓晓', style: '温柔 · 推荐女声', gender: 'f', emoji: '👩' },
+        { id: 'zh-CN-XiaoyiNeural', name: '晓伊', style: '甜美 · 甜美可爱', gender: 'f', emoji: '👧' },
+        { id: 'zh-CN-XiaohanNeural', name: '晓涵', style: '优雅 · 知性温柔', gender: 'f', emoji: '👩‍🏫' },
+        { id: 'zh-CN-XiaomengNeural', name: '晓梦', style: '梦幻 · 空灵柔美', gender: 'f', emoji: '🧚' },
+        { id: 'zh-CN-XiaomoNeural', name: '晓墨', style: '文艺 · 书卷气质', gender: 'f', emoji: '📖' },
+        { id: 'zh-CN-XiaoxuanNeural', name: '晓萱', style: '清新 · 自然亲切', gender: 'f', emoji: '🌿' },
+        { id: 'zh-CN-XiaoyanNeural', name: '晓颜', style: '柔美 · 温暖治愈', gender: 'f', emoji: '🌸' },
+        { id: 'zh-CN-XiaoyouNeural', name: '晓悠', style: '悠扬 · 从容不迫', gender: 'f', emoji: '🎵' },
+        { id: 'zh-CN-XiaoshuangNeural', name: '晓双', style: '活泼 · 元气满满', gender: 'f', emoji: '⭐' },
+        { id: 'zh-CN-XiaochenNeural', name: '晓辰', style: '知性 · 沉稳大方', gender: 'f', emoji: '💼' },
+        { id: 'zh-CN-XiaoqiuNeural', name: '晓秋', style: '成熟 · 端庄大气', gender: 'f', emoji: '🍂' },
+        { id: 'zh-CN-XiaoruiNeural', name: '晓睿', style: '智慧 · 理性沉稳', gender: 'f', emoji: '🧠' },
+        { id: 'zh-CN-XiaozhenNeural', name: '晓甄', style: '端庄 · 稳重得体', gender: 'f', emoji: '🏛️' },
+        // Male voices
+        { id: 'zh-CN-YunxiNeural', name: '云希', style: '清朗 · 阳光少年', gender: 'm', emoji: '👦' },
+        { id: 'zh-CN-YunyangNeural', name: '云扬', style: '阳光 · 推荐男声', gender: 'm', emoji: '👨' },
+        { id: 'zh-CN-YunfengNeural', name: '云枫', style: '磁性 · 深沉醇厚', gender: 'm', emoji: '🍂' },
+        { id: 'zh-CN-YunjianNeural', name: '云健', style: '稳重 · 成熟可靠', gender: 'm', emoji: '🧔' },
+        { id: 'zh-CN-YunhaoNeural', name: '云皓', style: '豪迈 · 气场强大', gender: 'm', emoji: '💪' },
+        { id: 'zh-CN-YunxiaNeural', name: '云夏', style: '热情 · 充满活力', gender: 'm', emoji: '🔥' },
+        { id: 'zh-CN-YunyeNeural', name: '云野', style: '野性 · 自由洒脱', gender: 'm', emoji: '🐺' },
+        { id: 'zh-CN-YunzeNeural', name: '云泽', style: '深沉 · 成熟内敛', gender: 'm', emoji: '🌙' },
+    ];
+
+    const SCENES = ['scene-sunset', 'scene-stars', 'scene-rain', 'scene-flower', 'scene-sea'];
+
+    const QUOTES = [
+        { text: '生活不可能像你想象得那么好，但也不会像你想象得那么糟。', author: '莫泊桑' },
+        { text: '你必须非常努力，才能看起来毫不费力。', author: '朱熹' },
+        { text: '把脸一直向着阳光，这样就不会见到阴影。', author: '海伦·凯勒' },
+        { text: '你若盛开，蝴蝶自来；你若精彩，天自安排。', author: '佚名' },
+        { text: '世界上只有一种英雄主义，就是认清生活真相之后依然热爱生活。', author: '罗曼·罗兰' },
+        { text: '生活不是等待暴风雨过去，而是学会在雨中翩翩起舞。', author: '佚名' },
+        { text: '所有的努力都不会完全白费，你付出多少时间和精力，都是在对未来的积累。', author: '佚名' },
+        { text: '温柔半两，从容一生。', author: '三毛' },
+        { text: '纵有疾风起，人生不言弃。', author: '宫崎骏' },
+        { text: '少年与爱永不老去，即便披荆斩棘，丢失怒马鲜衣。', author: '莫峻' },
+        { text: '且将新火试新茶，诗酒趁年华。', author: '苏轼' },
+        { text: '人生就像骑自行车，要保持平衡就得往前走。', author: '爱因斯坦' },
+        { text: '但愿日子清净，抬头遇见的都是柔情。', author: '佚名' },
+        { text: '种一棵树最好的时间是十年前，其次是现在。', author: '非洲谚语' },
+        { text: '你要悄悄拔尖，然后惊艳所有人。', author: '佚名' },
+        { text: '万物皆有裂痕，那是光照进来的地方。', author: '莱昂纳德·科恩' },
+        { text: '比起聪明，我更希望你善良；比起成功，我更希望你快乐。', author: '佚名' },
+        { text: '你要做一个不动声色的大人了，不准情绪化，不准偷偷想念，不准回头看。', author: '村上春树' },
+        { text: '人在低谷时，不要打扰任何人，做一个沉默的哑巴，熬过这段时间。', author: '佚名' },
+        { text: '每一个不曾起舞的日子，都是对生命的辜负。', author: '尼采' },
+        { text: '愿你在薄情的世界里，深情地活着。', author: '佚名' },
+        { text: '星光不问赶路人，时光不负有心人。', author: '大冰' },
+        { text: '没有谁的幸运是凭空而来的，只有当你足够努力，你才会足够幸运。', author: '佚名' },
+        { text: '没有人是一座孤岛，每本书都是一个世界。', author: '约翰·多恩' },
+        { text: '你是你自己的船长，走自己的路，何必在乎其它。', author: '佚名' },
+        { text: '所有的好，都不如刚刚好。', author: '佚名' },
+        { text: '人生没有白走的路，每一步都算数。', author: '李宗盛' },
+        { text: '慢慢来，比较快。', author: '佚名' },
+        { text: '心之所向，素履以往，生如逆旅，一苇以航。', author: '七堇年' },
+        { text: '不要因为走得太远，而忘记了为什么出发。', author: '纪伯伦' },
+        { text: '世间所有的相遇，都是久别重逢。', author: '白落梅' },
+        { text: '你现在的气质里，藏着你走过的路，读过的书和爱过的人。', author: '佚名' },
+        { text: '生活明朗，万物可爱，人间值得，未来可期。', author: '佚名' },
+        { text: '既然选择了远方，便只顾风雨兼程。', author: '汪国真' },
+        { text: '别慌，月亮也正在大海某处迷茫。', author: '佚名' },
+        { text: '优秀的人不是不合群，而是他们合群的人里没有你。', author: '佚名' },
+        { text: '要有最朴素的生活和最遥远的梦想，即使明天天寒地冻，路远马亡。', author: '海子' },
+        { text: '做一个向阳而生的人，不卑不亢，清澈善良。', author: '佚名' },
+        { text: '能让你变得与众不同的，从来都不是运气，而是你日复一日的坚持。', author: '佚名' },
+        { text: '愿你成为自己的太阳，无需凭借谁的光。', author: '佚名' },
+        { text: '浮生若梦，为欢几何。', author: '李白' },
+        { text: '人生如棋，我愿为卒，行动虽慢，可谁见我后退一步。', author: '佚名' },
+        { text: '但行好事，莫问前程。', author: '佚名' },
+        { text: '真正的勇气，不是没有恐惧，而是在恐惧面前依然前行。', author: '纳尔逊·曼德拉' },
+        { text: '最暗的夜，才能看见最美的星光，人生亦是如此。', author: '佚名' },
+        { text: '人间烟火气，最抚凡人心。', author: '佚名' },
+        { text: '温柔是人间宝藏，你不必强硬。', author: '佚名' },
+        { text: '去吹吹风吧，能清醒的话，感冒也没关系。', author: '林帝浣' },
+        { text: '这世界偷偷爱着你，只是你不知道而已。', author: '佚名' },
+        { text: '日子就是这么的庸常，却有细碎的事物，如太阳碎碎的光芒，洒落其上。', author: '丁立梅' },
+        { text: '我们曾如此期盼外界的认可，到最后才知道，世界是自己的，与他人毫无关系。', author: '杨绛' },
+        { text: '如果结果不如你所愿，就在尘埃落定前奋力一搏。', author: '夏目漱石' },
+        { text: '保持热爱，奔赴山海。', author: '佚名' },
+        { text: '有梦为马，随处可栖。', author: '大冰' },
+        { text: '路遥知马力，日久见人心。', author: '元曲' },
+        { text: '时间煮雨，岁月缝花。', author: '佚名' },
+        { text: '不负光阴不负自己，不负被爱不负所爱。', author: '佚名' },
+        { text: '愿你此生尽兴，赤诚善良。', author: '佚名' },
+        { text: '世界上所有的惊喜和好运，都是你累积的温柔和善良。', author: '佚名' },
+        { text: '不要着急，最好的总会在不经意的时候出现。', author: '泰戈尔' },
+        { text: '当你穿过了暴风雨，你就不再是原来那个人了。', author: '村上春树' },
+        { text: '慢慢理解世界，慢慢更新自己。', author: '佚名' },
+        { text: '接受自己的普通，然后全力以赴地出众。', author: '佚名' },
+        { text: '被酒莫惊春睡重，赌书消得泼茶香，当时只道是寻常。', author: '纳兰性德' },
+        { text: '清风徐来，水波不兴。', author: '苏轼' },
+        { text: '哪有什么天生如此，只是我们天天坚持。', author: '佚名' },
+        { text: '别否定自己，你特别好，特别温柔，特别值得。', author: '佚名' },
+        { text: '把烦心事丢掉，腾出地方装鲜花。', author: '佚名' },
+        { text: '你不必生来勇敢，天赋过人。只要能投入勤奋，诚诚恳恳。', author: '佚名' },
+        { text: '无人问津的日子，正是登高的蓄力期。', author: '佚名' },
+        { text: '任何值得去的地方，都没有捷径。', author: '佚名' },
+        { text: '与其用泪水悔恨昨天，不如用汗水拼搏今天。', author: '佚名' },
+        { text: '人生如逆旅，我亦是行人。', author: '苏轼' },
+        { text: '愿所有美好，都不期而遇。', author: '佚名' },
+        { text: '落日归山海，烟火向星辰，所愿皆成真。', author: '佚名' },
+        { text: '你若咬定人只有一生，便没有所谓的来日方长。', author: '佚名' },
+        { text: '山高月小，水落石出。', author: '苏轼' },
+        { text: '你要记得那些大雨中为你撑伞的人。', author: '村上春树' },
+        { text: '生命太短，没有时间留给遗憾。', author: '佚名' },
+        { text: '就算全世界都否定你，你也要相信你自己。', author: '佚名' },
+        { text: '山有木兮木有枝，心悦君兮君不知。', author: '《越人歌》' },
+        { text: '每一个优秀的人，都有一段沉默的时光。', author: '佚名' },
+        { text: '当你觉得晚了的时候，恰恰是最早的时候。', author: '哈佛校训' },
+        { text: '愿你历尽千帆，归来仍是少年。', author: '佚名' },
+        { text: '做一个温暖的人，不求大富大贵，只求生活简单快乐。', author: '佚名' },
+        { text: '你没有退路，才有出路。', author: '佚名' },
+        { text: '世事千帆过，前方终会是温柔和月光。', author: '佚名' },
+        { text: '用你自己喜欢的方式，过好这一生。', author: '佚名' },
+        { text: '无人做你的光芒，就自己照亮远方。', author: '佚名' },
+        { text: '半山腰总是最挤的，你得去山顶看看。', author: '佚名' },
+        { text: '林深时见鹿，海蓝时见鲸，梦醒时见你。', author: '佚名' },
+        { text: '做一个决定很难，但更难的是不后悔自己的决定。', author: '佚名' },
+    ];
+
+    // ========== State ==========
+    let currentIndex = 0;
+    let todayIndex = 0;
+    let isPlaying = false;
+    let currentAudio = null;
+    let startX = 0, moveX = 0, isDragging = false;
+    let favorites = JSON.parse(localStorage.getItem('heal_favs') || '[]');
+    let history = JSON.parse(localStorage.getItem('heal_history') || '[]');
+    let settings = JSON.parse(localStorage.getItem('heal_settings') || '{"notify":false,"autoVoice":false,"voice":"zh-CN-XiaoxiaoNeural"}');
+    let deferredPrompt = null;
+
+    // ========== Weather Code to Emoji/Desc ==========
+    const WEATHER_MAP = {
+        '113': { icon: '☀️', desc: '晴' },
+        '116': { icon: '⛅', desc: '多云' },
+        '119': { icon: '☁️', desc: '阴' },
+        '122': { icon: '☁️', desc: '阴天' },
+        '176': { icon: '🌦️', desc: '小雨' },
+        '200': { icon: '⛈️', desc: '雷雨' },
+        '227': { icon: '🌨️', desc: '小雪' },
+        '230': { icon: '❄️', desc: '大雪' },
+        '248': { icon: '🌫️', desc: '雾' },
+        '260': { icon: '🌫️', desc: '冻雾' },
+        '263': { icon: '🌧️', desc: '阵雨' },
+        '266': { icon: '🌧️', desc: '小雨' },
+        '281': { icon: '🌧️', desc: '冻雨' },
+        '284': { icon: '🌧️', desc: '冻雨' },
+        '293': { icon: '🌦️', desc: '小雨' },
+        '296': { icon: '🌧️', desc: '小雨' },
+        '299': { icon: '🌧️', desc: '中雨' },
+        '302': { icon: '🌧️', desc: '大雨' },
+        '305': { icon: '🌧️', desc: '阵雨' },
+        '308': { icon: '⛈️', desc: '暴雨' },
+        '311': { icon: '🌧️', desc: '冻雨' },
+        '314': { icon: '🌧️', desc: '冻雨' },
+        '317': { icon: '🌨️', desc: '雨夹雪' },
+        '320': { icon: '🌨️', desc: '雨夹雪' },
+        '323': { icon: '🌦️', desc: '小雨' },
+        '326': { icon: '🌨️', desc: '小雪' },
+        '329': { icon: '❄️', desc: '中雪' },
+        '332': { icon: '❄️', desc: '中雪' },
+        '335': { icon: '❄️', desc: '大雪' },
+        '338': { icon: '❄️', desc: '暴雪' },
+        '353': { icon: '🌦️', desc: '阵雨' },
+        '356': { icon: '🌧️', desc: '大雨' },
+        '359': { icon: '⛈️', desc: '暴雨' },
+        '362': { icon: '🌨️', desc: '雨夹雪' },
+        '365': { icon: '🌨️', desc: '雨夹雪' },
+        '368': { icon: '🌨️', desc: '小雨雪' },
+        '371': { icon: '❄️', desc: '中雪' },
+        '374': { icon: '🌨️', desc: '雨夹雪' },
+        '377': { icon: '🌧️', desc: '冻雨' },
+        '386': { icon: '⛈️', desc: '雷阵雨' },
+        '389': { icon: '⛈️', desc: '雷暴' },
+        '392': { icon: '🌨️', desc: '雷雪' },
+        '395': { icon: '⛈️', desc: '雷暴雪' },
+    };
+
+    // ========== Init ==========
+    function init() {
+        updateDate();
+        todayIndex = getDayIndex();
+        currentIndex = 0;
+        renderCards();
+        updateDots();
+        updateCounter();
+        loadSettings();
+        autoRecord();
+        fetchWeather();
+        renderVoiceList();
+        
+        // Swipe support
+        const swiper = document.getElementById('swiper');
+        swiper.addEventListener('touchstart', onTouchStart, { passive: true });
+        swiper.addEventListener('touchmove', onTouchMove, { passive: true });
+        swiper.addEventListener('touchend', onTouchEnd);
+
+        // PWA install prompt
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            if (!localStorage.getItem('heal_install_dismissed')) {
+                setTimeout(() => document.getElementById('install-banner').classList.add('show'), 3000);
+            }
+        });
+
+        // Auto voice if enabled
+        if (settings.autoVoice) {
+            setTimeout(() => playVoice(2), 1000);
+        }
+    }
+
+    function getDayIndex() {
+        const now = new Date();
+        const start = new Date(2026, 0, 1);
+        return Math.floor((now - start) / 86400000) % QUOTES.length;
+    }
+
+    function getTodayQuotes() {
+        const indices = [];
+        for (let i = -2; i <= 2; i++) indices.push((todayIndex + i + QUOTES.length) % QUOTES.length);
+        return indices;
+    }
+
+    function updateDate() {
+        const now = new Date();
+        const w = ['日','一','二','三','四','五','六'];
+        document.getElementById('date-main').textContent = `${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日 星期${w[now.getDay()]}`;
+        const phrases = ['愿你被这个世界温柔以待','每一天都是新的开始','给自己一个微笑吧','你比想象中更坚强','今天也要加油鸭','慢慢来，一切都来得及','做自己的太阳','温柔且有力量','保持热爱，奔赴山海','人间值得，你也值得'];
+        document.getElementById('date-sub').textContent = phrases[now.getDate() % phrases.length];
+    }
+
+    // ========== Weather ==========
+    async function fetchWeather() {
+        try {
+            const resp = await fetch('https://wttr.in/Chengdu?format=j1&lang=zh');
+            const data = await resp.json();
+            const cur = data.current_condition[0];
+            const code = cur.weatherCode;
+            const temp = cur.temp_C;
+            const feels = cur.FeelsLikeC;
+            const desc = cur.lang_zh && cur.lang_zh[0] ? cur.lang_zh[0].value : cur.weatherDesc[0].value;
+            const wm = WEATHER_MAP[code] || { icon: '🌡️', desc: desc };
+
+            document.getElementById('weather-icon').textContent = wm.icon;
+            document.getElementById('weather-temp').textContent = `${temp}°`;
+            document.getElementById('weather-desc').textContent = wm.desc;
+        } catch (e) {
+            document.getElementById('weather-icon').textContent = '🌤️';
+            document.getElementById('weather-temp').textContent = '--°';
+            document.getElementById('weather-desc').textContent = '离线';
+        }
+    }
+
+    function refreshWeather() {
+        document.getElementById('weather-desc').textContent = '刷新中';
+        fetchWeather();
+        showToast('天气已刷新 🌤️');
+    }
+
+    // ========== Rendering ==========
+    function renderCards() {
+        const indices = getTodayQuotes();
+        const track = document.getElementById('card-track');
+        track.innerHTML = '';
+        indices.forEach((qi, i) => {
+            const q = QUOTES[qi];
+            const scene = SCENES[(qi + i) % SCENES.length];
+            const isFaved = favorites.includes(qi);
+            const card = document.createElement('div');
+            card.className = 'quote-card';
+            card.innerHTML = `
+                <div class="card-illustration"><div class="illustration-scene ${scene}">${getSceneHTML(scene)}</div></div>
+                <div class="card-content fade-in">
+                    <div class="quote-text">${q.text}</div>
+                    <div class="quote-author">—— ${q.author}</div>
+                    <div class="card-actions">
+                        <button class="action-btn" onclick="playVoice(${i})">
+                            <div class="icon icon-play" id="play-${i}">▶</div>
+                            <span class="label">播放</span>
+                        </button>
+                        <button class="action-btn" onclick="toggleFav(${qi}, this)">
+                            <div class="icon icon-fav ${isFaved?'faved':''}">${isFaved?'♥':'♡'}</div>
+                            <span class="label">收藏</span>
+                        </button>
+                        <button class="action-btn" onclick="shareQuote(${qi})">
+                            <div class="icon icon-share">↗</div>
+                            <span class="label">分享</span>
+                        </button>
+                    </div>
+                </div>`;
+            track.appendChild(card);
+        });
+        updateTrackPosition(false);
+    }
+
+    function getSceneHTML(scene) {
+        switch(scene) {
+            case 'scene-sunset': return `<div class="sky"></div><div class="sun"></div><div class="cloud cloud-1"></div><div class="cloud cloud-2"></div><div class="hill-back"></div><div class="hill"></div><div class="tree"></div>`;
+            case 'scene-stars':
+                let s=''; for(let i=0;i<15;i++){s+=`<div class="star" style="left:${Math.random()*100}%;top:${Math.random()*60}%;width:${1+Math.random()*2}px;height:${1+Math.random()*2}px;animation-delay:${Math.random()*3}s"></div>`;}
+                return `<div class="sky"></div>${s}<div class="moon"></div><div class="mountain"></div><div class="person"><div class="person-head"></div><div class="person-body"></div></div>`;
+            case 'scene-rain':
+                let d=''; for(let i=0;i<20;i++){d+=`<div class="drop" style="left:${Math.random()*100}%;height:${15+Math.random()*20}px;animation-duration:${0.8+Math.random()*1.2}s;animation-delay:${Math.random()*2}s"></div>`;}
+                return `<div class="sky"></div>${d}<div class="ground"></div><div class="umbrella"><div class="umbrella-top"></div></div>`;
+            case 'scene-flower': return `<div class="sky"></div><div class="ground"></div><div class="stem stem-1"><div class="bloom bloom-1"></div><div class="leaf"></div></div><div class="stem stem-2"><div class="bloom bloom-2"></div><div class="leaf"></div></div><div class="stem stem-3"><div class="bloom bloom-3"></div><div class="leaf"></div></div><div class="butterfly"><div class="wing wing-l"></div><div class="wing wing-r"></div><div class="wing-body"></div></div>`;
+            case 'scene-sea': return `<div class="sky"></div><div class="water"><div class="wave"></div><div class="wave wave-2"></div></div><div class="boat"><div class="boat-sail"></div><div class="boat-body"></div></div><div class="seagull"><span class="gull-wing">~</span></div>`;
+            default: return '';
+        }
+    }
+
+    // ========== Navigation ==========
+    function updateTrackPosition(animate = true) {
+        const track = document.getElementById('card-track');
+        const offset = -currentIndex * (window.innerWidth - 40);
+        track.style.transition = animate ? 'transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94)' : 'none';
+        track.style.transform = `translateX(${offset}px)`;
+        updateDots(); updateCounter();
+    }
+    function nextQuote() { if(currentIndex<4){currentIndex++;updateTrackPosition();stopVoice();}else showToast('已经是最后一条了 ✨'); }
+    function prevQuote() { if(currentIndex>0){currentIndex--;updateTrackPosition();stopVoice();}else showToast('已经是第一条了 🌟'); }
+    function updateDots() { const dots=document.getElementById('dots'); dots.innerHTML=''; for(let i=0;i<5;i++){const d=document.createElement('div');d.className='dot'+(i===currentIndex?' active':'');dots.appendChild(d);} }
+    function updateCounter() { document.getElementById('counter').textContent=`${currentIndex+1} / 5`; }
+
+    // ========== Swipe ==========
+    function onTouchStart(e) { startX=e.touches[0].clientX; isDragging=true; document.getElementById('card-track').classList.add('dragging'); }
+    function onTouchMove(e) { if(!isDragging)return; moveX=e.touches[0].clientX-startX; const track=document.getElementById('card-track'); track.style.transform=`translateX(${-currentIndex*(window.innerWidth-40)+moveX}px)`; }
+    function onTouchEnd() { isDragging=false; document.getElementById('card-track').classList.remove('dragging'); if(moveX<-60&&currentIndex<4)currentIndex++; else if(moveX>60&&currentIndex>0)currentIndex--; moveX=0; updateTrackPosition(); stopVoice(); }
+
+    // ========== Edge TTS Voice ==========
+    async function playVoice(cardIndex) {
+        if (isPlaying) { stopVoice(); return; }
+
+        const btn = document.getElementById(`play-${cardIndex}`);
+        const indices = getTodayQuotes();
+        const q = QUOTES[indices[cardIndex]];
+        const text = q.text + '。' + q.author;
+
+        btn.classList.add('playing');
+        btn.innerHTML = '<div class="voice-loading"><div class="dot-anim"></div><div class="dot-anim"></div><div class="dot-anim"></div></div>';
+        isPlaying = true;
+
+        try {
+            // Try Edge TTS via free public endpoint
+            const ttsUrl = `https://tts.51tools.info/tts?text=${encodeURIComponent(text)}&voice=${encodeURIComponent(settings.voice || 'zh-CN-XiaoxiaoNeural')}`;
+            
+            currentAudio = new Audio(ttsUrl);
+            currentAudio.onplay = () => {
+                btn.innerHTML = '⏸';
+            };
+            currentAudio.onended = () => {
+                isPlaying = false;
+                btn.classList.remove('playing');
+                btn.textContent = '▶';
+                currentAudio = null;
+            };
+            currentAudio.onerror = () => {
+                // Fallback to browser TTS
+                fallbackTTS(text, btn);
+            };
+            currentAudio.play();
+        } catch (e) {
+            fallbackTTS(text, btn);
+        }
+    }
+
+    function fallbackTTS(text, btn) {
+        if ('speechSynthesis' in window) {
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = 'zh-CN';
+            u.rate = 0.85;
+            const voices = speechSynthesis.getVoices();
+            const zhV = voices.find(v => v.lang.startsWith('zh'));
+            if (zhV) u.voice = zhV;
+            u.onend = () => { isPlaying=false; btn.classList.remove('playing'); btn.textContent='▶'; };
+            speechSynthesis.speak(u);
+            btn.innerHTML = '⏸';
+        } else {
+            isPlaying = false;
+            btn.classList.remove('playing');
+            btn.textContent = '▶';
+            showToast('语音播放失败，请检查网络 😅');
+        }
+    }
+
+    function stopVoice() {
+        if (currentAudio) { currentAudio.pause(); currentAudio=null; }
+        if ('speechSynthesis' in window) speechSynthesis.cancel();
+        isPlaying = false;
+        document.querySelectorAll('.icon-play').forEach(btn => { btn.classList.remove('playing'); btn.textContent='▶'; });
+    }
+
+    // ========== Voice Panel ==========
+    function renderVoiceList() {
+        const list = document.getElementById('voice-list');
+        const currentVoice = settings.voice || 'zh-CN-XiaoxiaoNeural';
+        
+        const female = VOICES.filter(v => v.gender === 'f');
+        const male = VOICES.filter(v => v.gender === 'm');
+
+        let html = '<div class="voice-section-title">👩 女声</div>';
+        html += female.map(v => voiceOptionHTML(v, currentVoice)).join('');
+        html += '<div class="voice-section-title">👨 男声</div>';
+        html += male.map(v => voiceOptionHTML(v, currentVoice)).join('');
+        list.innerHTML = html;
+    }
+
+    function voiceOptionHTML(v, current) {
+        const sel = v.id === current ? 'selected' : '';
+        return `<div class="voice-option ${sel}" onclick="selectVoice('${v.id}','${v.name} (${v.style})')">
+            <div class="voice-avatar ${v.gender === 'f' ? 'female' : 'male'}">${v.emoji}</div>
+            <div class="voice-info"><div class="voice-name">${v.name}</div><div class="voice-style">${v.style}</div></div>
+            <div class="voice-check">✓</div>
+        </div>`;
+    }
+
+    function selectVoice(id, desc) {
+        settings.voice = id;
+        localStorage.setItem('heal_settings', JSON.stringify(settings));
+        document.getElementById('current-voice-desc').textContent = `当前：${desc}`;
+        document.querySelectorAll('.voice-option').forEach(el => el.classList.remove('selected'));
+        event.currentTarget.classList.add('selected');
+        showToast(`已切换到：${desc}`);
+        closeVoicePanel();
+    }
+
+    function openVoicePanel() { document.getElementById('voice-panel').classList.add('open'); }
+    function closeVoicePanel() { document.getElementById('voice-panel').classList.remove('open'); }
+
+    // ========== Favorites ==========
+    function toggleFav(qi, btnEl) {
+        const idx = favorites.indexOf(qi);
+        const icon = btnEl.querySelector('.icon');
+        if (idx > -1) { favorites.splice(idx,1); icon.classList.remove('faved'); icon.textContent='♡'; showToast('已取消收藏'); }
+        else { favorites.push(qi); icon.classList.add('faved'); icon.textContent='♥'; showToast('已收藏 ❤️'); }
+        localStorage.setItem('heal_favs', JSON.stringify(favorites));
+    }
+
+    // ========== Share ==========
+    function shareQuote(qi) {
+        const q = QUOTES[qi];
+        const text = `"${q.text}" —— ${q.author}\n\n✨ 来自「每日治愈」`;
+        if (navigator.share) navigator.share({ title: '每日治愈', text });
+        else navigator.clipboard.writeText(text).then(() => showToast('已复制到剪贴板 📋')).catch(() => showToast('复制失败'));
+    }
+
+    // ========== History ==========
+    function autoRecord() {
+        const today = new Date().toISOString().split('T')[0];
+        const indices = getTodayQuotes();
+        const q = QUOTES[indices[2]];
+        if (!history.find(h => h.date === today)) {
+            history.unshift({ date: today, text: q.text, author: q.author, quoteIndex: indices[2] });
+            if (history.length > 365) history = history.slice(0, 365);
+            localStorage.setItem('heal_history', JSON.stringify(history));
+        }
+    }
+
+    function renderHistory() {
+        const list = document.getElementById('history-list');
+        if (!history.length) { list.innerHTML='<div class="history-empty">📜 还没有浏览记录<br>每天打开看一条，记录在这里 ✨</div>'; return; }
+        list.innerHTML = history.map(h => `<div class="history-item"><div class="history-date">📅 ${formatDate(h.date)}</div><div class="history-quote">${h.text}</div><div class="history-author">—— ${h.author}</div></div>`).join('');
+    }
+
+    function renderFavorites() {
+        const list = document.getElementById('fav-list');
+        if (!favorites.length) { list.innerHTML='<div class="fav-empty">💖 还没有收藏<br>点击心形图标收藏喜欢的语录</div>'; return; }
+        list.innerHTML = favorites.map(qi => { const q=QUOTES[qi]; return `<div class="history-item"><div class="history-quote">${q.text}</div><div class="history-author">—— ${q.author}</div></div>`; }).join('');
+    }
+
+    function formatDate(d) { const dt=new Date(d); const w=['日','一','二','三','四','五','六']; return `${dt.getFullYear()}年${dt.getMonth()+1}月${dt.getDate()}日 星期${w[dt.getDay()]}`; }
+
+    // ========== Pages ==========
+    function showPage(name) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(`page-${name}`).classList.add('active');
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        document.getElementById(`nav-${name}`).classList.add('active');
+        if (name === 'history') renderHistory();
+        if (name === 'fav') renderFavorites();
+        closeVoicePanel();
+        stopVoice();
+        window.scrollTo(0, 0);
+    }
+
+    // ========== Settings ==========
+    function loadSettings() {
+        document.getElementById('toggle-notify').classList.toggle('on', settings.notify);
+        document.getElementById('toggle-auto-voice').classList.toggle('on', settings.autoVoice);
+        const v = VOICES.find(v => v.id === settings.voice);
+        if (v) document.getElementById('current-voice-desc').textContent = `当前：${v.name}（${v.style}）`;
+    }
+
+    function toggleNotify() {
+        settings.notify = !settings.notify;
+        document.getElementById('toggle-notify').classList.toggle('on', settings.notify);
+        localStorage.setItem('heal_settings', JSON.stringify(settings));
+        if (settings.notify) showNotifyModal(); else showToast('已关闭推送提醒');
+    }
+
+    function toggleAutoVoice() {
+        settings.autoVoice = !settings.autoVoice;
+        document.getElementById('toggle-auto-voice').classList.toggle('on', settings.autoVoice);
+        localStorage.setItem('heal_settings', JSON.stringify(settings));
+        showToast(settings.autoVoice ? '已开启自动语音播报' : '已关闭自动语音播报');
+    }
+
+    function clearHistory() { if(confirm('确定要清除所有历史记录吗？')){history=[];localStorage.setItem('heal_history',JSON.stringify(history));showToast('历史记录已清除');renderHistory();} }
+    function clearFavorites() { if(confirm('确定要清除所有收藏吗？')){favorites=[];localStorage.setItem('heal_favs',JSON.stringify(favorites));showToast('收藏已清除');renderFavorites();} }
+
+    // ========== Notifications ==========
+    function showNotifyModal() {
+        if (!('Notification' in window)) { showToast('您的浏览器不支持推送通知'); return; }
+        if (Notification.permission === 'granted') { scheduleNotification(); return; }
+        document.getElementById('notify-modal').classList.add('show');
+    }
+    function closeNotifyModal() { document.getElementById('notify-modal').classList.remove('show'); }
+    function requestNotify() {
+        closeNotifyModal();
+        Notification.requestPermission().then(p => {
+            if (p === 'granted') { settings.notify=true; document.getElementById('toggle-notify').classList.add('on'); localStorage.setItem('heal_settings',JSON.stringify(settings)); scheduleNotification(); showToast('推送已开启 ☀️'); }
+            else { settings.notify=false; document.getElementById('toggle-notify').classList.remove('on'); localStorage.setItem('heal_settings',JSON.stringify(settings)); }
+        });
+    }
+    function scheduleNotification() {
+        const now = new Date(); const t = new Date(); t.setHours(8,0,0,0);
+        if (t <= now) t.setDate(t.getDate()+1);
+        setTimeout(() => {
+            if (Notification.permission === 'granted') {
+                const indices = getTodayQuotes(); const q = QUOTES[indices[2]];
+                new Notification('☀️ 每日治愈', { body: q.text + '\n—— ' + q.author, icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">☀️</text></svg>' });
+            }
+            scheduleNotification(); // Schedule next day
+        }, t - now);
+    }
+
+    // ========== PWA Install ==========
+    function installApp() {
+        if (deferredPrompt) {
+            deferredPrompt.prompt();
+            deferredPrompt.userChoice.then(r => { deferredPrompt=null; document.getElementById('install-banner').classList.remove('show'); });
+        } else {
+            showToast('请在浏览器菜单中选择"添加到主屏幕" 📱');
+            document.getElementById('install-banner').classList.remove('show');
+        }
+    }
+    function dismissInstall() {
+        localStorage.setItem('heal_install_dismissed', '1');
+        document.getElementById('install-banner').classList.remove('show');
+    }
+
+    // ========== Toast ==========
+    function showToast(msg) { const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2000); }
+
+    // ========== Load voices ==========
+    if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices();
+
+    // ========== Service Worker (for offline) ==========
+    if ('serviceWorker' in navigator) {
+        // Register inline service worker via blob
+        const swCode = `self.addEventListener('install', e => self.skipWaiting());
+self.addEventListener('activate', e => e.waitUntil(clients.claim()));
+self.addEventListener('fetch', e => e.respondWith(fetch(e.request).catch(() => caches.match(e.request))));`;
+        const blob = new Blob([swCode], { type: 'application/javascript' });
+        const swUrl = URL.createObjectURL(blob);
+        navigator.serviceWorker.register(swUrl).catch(() => {});
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
